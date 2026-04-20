@@ -1,0 +1,145 @@
+<!DOCTYPE html><html>
+<head>
+  <title>Sindhu AI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0f0f0f;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    .header {
+      text-align: center;
+      padding: 10px;
+      background: #1a1a1a;
+      color: orange;
+      font-weight: bold;
+    }
+
+    /* Canva */
+    .canva-wrap {
+      width: 100%;
+      height: 40vh;
+    }
+
+    .canva-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    /* Chat */
+    .chat-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+    }
+
+    .msg {
+      max-width: 75%;
+      padding: 10px;
+      margin: 6px 0;
+      border-radius: 12px;
+      font-size: 14px;
+      word-wrap: break-word;
+    }
+
+    .user {
+      margin-left: auto;
+      background: rgba(255,140,0,0.9);
+    }
+
+    .bot {
+      margin-right: auto;
+      background: rgba(255,255,255,0.2);
+    }
+
+    /* Clean Glass Input */
+    .chat-box {
+      display: flex;
+      padding: 8px;
+      backdrop-filter: blur(10px);
+      background: rgba(255,255,255,0.15);
+    }
+
+    .chat-box input {
+      flex: 1;
+      padding: 10px;
+      border-radius: 20px;
+      border: none;
+      outline: none;
+      background: rgba(255,255,255,0.2);
+      color: white;
+      font-size: 14px;
+    }
+
+    .send-btn {
+      margin-left: 8px;
+      background: orange;
+      border: none;
+      color: white;
+      padding: 10px 15px;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    /* Desktop */
+    @media (min-width: 768px) {
+      .chat-area {
+        max-width: 700px;
+        margin: auto;
+      }
+
+      .chat-box {
+        max-width: 700px;
+        margin: auto;
+      }
+    }
+  </style></head><body><div class="header">Sindhu AI</div><div class="canva-wrap">
+  <iframe src="https://www.canva.com/design/DAHHbhvaF9Y/icOM_fTcp3RbQmqhMa6Cgg/view?embed"></iframe>
+</div><div class="chat-area" id="chatArea"></div><div class="chat-box">
+  <input type="text" id="userInput" placeholder="Ask Sindhu AI..." />
+  <button class="send-btn" onclick="sendMessage()">➤</button>
+</div><script>
+const input = document.getElementById("userInput");
+
+input.addEventListener("keypress", function(e) {
+  if (e.key === "Enter") sendMessage();
+});
+
+async function sendMessage() {
+  let message = input.value.trim();
+  if (!message) return;
+
+  let chat = document.getElementById("chatArea");
+
+  chat.innerHTML += `<div class="msg user">${message}</div>`;
+  input.value = "";
+
+  chat.innerHTML += `<div class="msg bot">Typing...</div>`;
+  chat.scrollTop = chat.scrollHeight;
+
+  try {
+    let res = await fetch("http://127.0.0.1:5000/chat", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({message})
+    });
+
+    let data = await res.json();
+    let bots = document.getElementsByClassName("bot");
+    bots[bots.length - 1].innerHTML = data.reply;
+
+  } catch {
+    let bots = document.getElementsByClassName("bot");
+    bots[bots.length - 1].innerHTML = "Server run করা নেই!";
+  }
+
+  chat.scrollTop = chat.scrollHeight;
+}
+</script></body>
+</html>
